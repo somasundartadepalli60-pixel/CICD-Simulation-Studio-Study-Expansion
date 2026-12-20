@@ -1,0 +1,17 @@
+﻿import unittest
+import copy
+from engine import simulate, validate, compare
+
+
+class CICDRegression(unittest.TestCase):
+    def test_retries_0_60(self):
+        cfg = {'stages': [{'name': 'Build', 'duration': 60, 'failure': 100, 'depends': []}, {'name': 'Deploy', 'duration': 2, 'failure': 0, 'depends': ['Build']}], 'retries': 0}
+        r = simulate(cfg)
+        self.assertEqual(r['states']['Build'], 'failed')
+        self.assertEqual(r['states']['Deploy'], 'skipped')
+        self.assertEqual(r['attempts']['Build'], 1)
+        self.assertEqual(r['retry_count'], 0)
+        self.assertEqual(r['pipeline_ticks'], 60)
+        self.assertEqual(r['deployment']['status'], 'not started')
+        self.assertFalse(r['pipeline_passed'])
+
