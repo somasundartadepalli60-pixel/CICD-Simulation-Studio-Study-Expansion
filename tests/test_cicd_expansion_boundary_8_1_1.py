@@ -1,0 +1,15 @@
+﻿import unittest
+import copy
+from engine import simulate, validate, compare
+
+
+class CICDRegression(unittest.TestCase):
+    def test_boundary_8_1_1(self):
+        cfg = {'workers': 8, 'retries': 3, 'seed': 2147483647, 'instances': 30, 'health_failure': 0, 'strategy': 'blue-green', 'stages': [{'name': 'S0', 'duration': 1, 'failure': 0, 'depends': []}]}
+        r = simulate(cfg)
+        self.assertTrue(r['pipeline_passed'])
+        self.assertEqual(r['pipeline_ticks'], 1)
+        self.assertEqual(r['total_ticks'], 2)
+        self.assertEqual(r['deployment']['new_instances'], 30)
+        self.assertEqual(r['retry_count'], 0)
+
